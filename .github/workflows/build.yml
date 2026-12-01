@@ -90,12 +90,18 @@ jobs:
         run: |
           sudo podman run --rm "${IMAGE_NAME}:build" bash -euxc '
             # "! befehl" bricht unter set -e nie ab — Verneinungen deshalb über nicht()
+            # Ketten mit && brechen unter set -e nur am letzten Glied ab — deshalb je Prüfung eine Zeile
             nicht() { if "$@"; then echo "FEHLER: darf nicht zutreffen: $*" >&2; exit 1; fi; }
             cat /usr/lib/pavlonya-os-release
             rpm -q cosmic-session kmod-nvidia nvidia-driver steam code openssh-server gnome-keyring-pam
             test -f /usr/share/wayland-sessions/cosmic.desktop
-            grep -qx "Exec=/usr/libexec/pavlonya-cosmic-starten" /usr/share/wayland-sessions/cosmic.desktop && test -x /usr/libexec/pavlonya-cosmic-starten && test -x /usr/bin/start-cosmic
-            rpm -q plymouth plymouth-plugin-two-step && test "$(plymouth-set-default-theme)" = pavlonya && test -s /usr/share/plymouth/themes/pavlonya/watermark.png && grep -q rhgb /usr/lib/bootc/kargs.d/10-pavlonya-startbild.toml
+            grep -qx "Exec=/usr/libexec/pavlonya-cosmic-starten" /usr/share/wayland-sessions/cosmic.desktop
+            test -x /usr/libexec/pavlonya-cosmic-starten
+            test -x /usr/bin/start-cosmic
+            rpm -q plymouth plymouth-plugin-two-step
+            test "$(plymouth-set-default-theme)" = pavlonya
+            test -s /usr/share/plymouth/themes/pavlonya/watermark.png
+            grep -q rhgb /usr/lib/bootc/kargs.d/10-pavlonya-startbild.toml
             nicht rpm -q fedora-logos
             rpm -q lxpolkit   # Polkit-Agent für GParted; sonst nimmt dnf Cinnamon und mit ihm oo7
             nicht rpm -q cinnamon
@@ -103,49 +109,82 @@ jobs:
             nicht rpm -q pam_oo7
             for v in /usr/lib/efi/shim/*/EFI/fedora; do test -s "$v/shimx64.efi"; nicht test -e "$v/shim.efi"; iconv -f UTF-16LE -t UTF-8 "$v/BOOTX64.CSV" | grep -q ",Pavlonya OS,"; done
             grep -q "numlock_state: BootOn" /usr/share/cosmic/com.system76.CosmicComp/v1/keyboard_config
-            grep -q "selected_text:" /usr/share/cosmic/com.system76.CosmicTheme.Dark/v2/list_button && test "$(cat /usr/share/cosmic/com.system76.CosmicSettings.Shortcuts/v1/custom)" = "{}"   # Anmeldebildschirm: list_button fehlt bei Fedora; leere eigene Kürzel
+            grep -q "selected_text:" /usr/share/cosmic/com.system76.CosmicTheme.Dark/v2/list_button   # Anmeldebildschirm: list_button fehlt bei Fedora; leere eigene Kürzel
+            test "$(cat /usr/share/cosmic/com.system76.CosmicSettings.Shortcuts/v1/custom)" = "{}"
             test -x /usr/lib/opt/Tabby/tabby || test -x /opt/Tabby/tabby
-            grep -q "${0}" /etc/containers/policy.json && grep -q sigstoreSigned /etc/containers/policy.json
+            grep -q "${0}" /etc/containers/policy.json
+            grep -q sigstoreSigned /etc/containers/policy.json
             test ! -e /usr/lib/systemd/system/pavlonya-signiert-umstellen.service
             rpm -q upower
-            rpm -q ffmpegthumbnailer libavcodec-freeworld && test -f /usr/share/thumbnailers/ffmpegthumbnailer.thumbnailer && ldd /usr/lib64/libffmpegthumbnailer.so.4 | grep -q "/usr/lib64/ffmpeg/libavcodec"   # Video-Vorschau mit H.264/HEVC
-            grep -q "<deny send_destination=\"org.freedesktop.UPower\"" /etc/dbus-1/system.d/90-pavlonya-ohne-tastaturlicht.conf && grep -q "send_interface=\"org.freedesktop.UPower.KbdBacklight\"/>" /etc/dbus-1/system.d/90-pavlonya-ohne-tastaturlicht.conf && xmllint --noout /etc/dbus-1/system.d/90-pavlonya-ohne-tastaturlicht.conf   # kein Regler Tastaturbeleuchtung
-            rpm -q zram-generator && grep -qx "zram-size = ram" /usr/lib/systemd/zram-generator.conf   # Swap im Arbeitsspeicher
-            test "$(systemctl is-enabled pavlonya-btrfs-komprimierung.service)" = enabled && grep -q "remount,compress=zstd:1 /var/home" /usr/lib/systemd/system/pavlonya-btrfs-komprimierung.service   # btrfs-Komprimierung
-            test "$(systemctl is-enabled lm_sensors.service)" = disabled && nicht test -e /etc/xdg/autostart/nvidia-settings-load.desktop && test -x /usr/bin/sensors && test -x /usr/bin/nvidia-settings
-            grep -q "omit_dracutmodules+=\" nfs \"" /usr/lib/dracut/dracut.conf.d/91-pavlonya-ohne-nfs.conf && nicht grep -qE "/(rpcbind|rpc\.statd)$" <<< "$(lsinitrd /usr/lib/modules/*/initramfs.img)"   # kein NFS in der initramfs
-            rpm -q gh && test -x /usr/bin/gh
-            grep -q "pgrep -x plymouthd" /usr/lib/systemd/system/cosmic-greeter.service.d/10-pavlonya-plymouth-ende.conf && nicht test -e /usr/lib/systemd/system/cosmic-greeter.service.d/10-pavlonya-warten.conf
-            grep -qx "ExecStart=-/usr/bin/plymouth quit --retain-splash" /usr/lib/systemd/system/plymouth-quit.service.d/10-pavlonya-logo-behalten.conf && grep -q quiet /usr/lib/bootc/kargs.d/10-pavlonya-startbild.toml
-            test -x /usr/bin/pgrep && test -x /usr/bin/timeout && test -x /usr/bin/loginctl
+            rpm -q ffmpegthumbnailer libavcodec-freeworld   # Video-Vorschau mit H.264/HEVC
+            test -f /usr/share/thumbnailers/ffmpegthumbnailer.thumbnailer
+            ldd /usr/lib64/libffmpegthumbnailer.so.4 | grep -q "/usr/lib64/ffmpeg/libavcodec"
+            grep -q "<deny send_destination=\"org.freedesktop.UPower\"" /etc/dbus-1/system.d/90-pavlonya-ohne-tastaturlicht.conf   # kein Regler Tastaturbeleuchtung
+            grep -q "send_interface=\"org.freedesktop.UPower.KbdBacklight\"/>" /etc/dbus-1/system.d/90-pavlonya-ohne-tastaturlicht.conf
+            xmllint --noout /etc/dbus-1/system.d/90-pavlonya-ohne-tastaturlicht.conf
+            rpm -q zram-generator   # Swap im Arbeitsspeicher
+            grep -qx "zram-size = ram" /usr/lib/systemd/zram-generator.conf
+            test "$(systemctl is-enabled pavlonya-btrfs-komprimierung.service)" = enabled   # btrfs-Komprimierung
+            grep -q "remount,compress=zstd:1 /var/home" /usr/lib/systemd/system/pavlonya-btrfs-komprimierung.service
+            test "$(systemctl is-enabled lm_sensors.service)" = disabled
+            nicht test -e /etc/xdg/autostart/nvidia-settings-load.desktop
+            test -x /usr/bin/sensors
+            test -x /usr/bin/nvidia-settings
+            grep -q "omit_dracutmodules+=\" nfs \"" /usr/lib/dracut/dracut.conf.d/91-pavlonya-ohne-nfs.conf   # kein NFS in der initramfs
+            nicht grep -qE "/(rpcbind|rpc\.statd)$" <<< "$(lsinitrd /usr/lib/modules/*/initramfs.img)"
+            rpm -q gh
+            test -x /usr/bin/gh
+            grep -q "pgrep -x plymouthd" /usr/lib/systemd/system/cosmic-greeter.service.d/10-pavlonya-plymouth-ende.conf
+            nicht test -e /usr/lib/systemd/system/cosmic-greeter.service.d/10-pavlonya-warten.conf
+            grep -qx "ExecStart=-/usr/bin/plymouth quit --retain-splash" /usr/lib/systemd/system/plymouth-quit.service.d/10-pavlonya-logo-behalten.conf
+            grep -q quiet /usr/lib/bootc/kargs.d/10-pavlonya-startbild.toml
+            test -x /usr/bin/pgrep
+            test -x /usr/bin/timeout
+            test -x /usr/bin/loginctl
             grep -q PAVLONYA_FLATPAK_OHNE_KENNWORT /usr/share/polkit-1/rules.d/50-pavlonya-flatpak.rules
             nicht grep -q "\"org.freedesktop.Flatpak.configure-remote\"" /usr/share/polkit-1/rules.d/50-pavlonya-flatpak.rules
-            rpm -q nss-mdns && grep -Eq "^hosts:.*mdns4_minimal" /etc/nsswitch.conf
-            ssh-keygen -A >/dev/null && sshd -T | grep -qi "^permitrootlogin no"
-            test -x /usr/libexec/pavlonya-ersteinrichtung && rpm -q zenity gnome-disk-utility gparted
-            grep -q "@NVIDIA_GPU_UUID@" /usr/share/pavlonya-os/minimon/gpus && test -x /usr/sbin/nvidia-smi
+            rpm -q nss-mdns
+            grep -Eq "^hosts:.*mdns4_minimal" /etc/nsswitch.conf
+            ssh-keygen -A >/dev/null
+            sshd -T | grep -qi "^permitrootlogin no"
+            test -x /usr/libexec/pavlonya-ersteinrichtung
+            rpm -q zenity gnome-disk-utility gparted
+            grep -q "@NVIDIA_GPU_UUID@" /usr/share/pavlonya-os/minimon/gpus
+            test -x /usr/sbin/nvidia-smi
             nicht grep -Eq "GPU-[0-9a-f]{8}-" /usr/share/pavlonya-os/minimon/gpus
-            test -x /usr/bin/pavlonya-wiederherstellen && test -x /usr/libexec/pavlonya-backup
+            test -x /usr/bin/pavlonya-wiederherstellen
+            test -x /usr/libexec/pavlonya-backup
             grep -q "\.config/tabby" /usr/bin/pavlonya-wiederherstellen
             grep -q "x-systemd.automount,x-systemd.mount-timeout=30" /usr/bin/pavlonya-wiederherstellen   # Storage Box erst beim Zugriff
             grep -q "^Aufruf: pavlonya-monitore-anwenden" <<< "$(/usr/libexec/pavlonya-monitore-anwenden 2>&1 || true)"
             grep -q "bluez5.enable-hw-volume = false" /usr/share/wireplumber/wireplumber.conf.d/51-pavlonya-bluetooth-lautstaerke.conf
-            test -L /etc/systemd/user/wireplumber.service.wants/pavlonya-bt-audio-verbinden.service && test -x /usr/libexec/pavlonya-bt-audio-verbinden && test -x /usr/bin/bluetoothctl   # Lautsprecher nach der Anmeldung verbinden
-            ( source /usr/share/pavlonya-os/sicherung.sh && (( ${#SICHERUNG_HOME[@]} > 20 && ${#SICHERUNG_SYSTEM[@]} > 3 )) ) && grep -q sicherung.sh /usr/libexec/pavlonya-backup /usr/bin/pavlonya-wiederherstellen   # Block steht in einfachen Anführungszeichen: keine hier
+            test -L /etc/systemd/user/wireplumber.service.wants/pavlonya-bt-audio-verbinden.service   # Lautsprecher nach der Anmeldung verbinden
+            test -x /usr/libexec/pavlonya-bt-audio-verbinden
+            test -x /usr/bin/bluetoothctl
+            ( source /usr/share/pavlonya-os/sicherung.sh; (( ${#SICHERUNG_HOME[@]} > 20 && ${#SICHERUNG_SYSTEM[@]} > 3 )) )   # Block steht in einfachen Anführungszeichen: keine hier
+            grep -q sicherung.sh /usr/libexec/pavlonya-backup /usr/bin/pavlonya-wiederherstellen
             rc=0; /usr/libexec/pavlonya-monitore-anwenden /usr/share/pavlonya-os/monitore.ron > /dev/null 2>&1 || rc=$?; test "${rc}" -eq 3   # gelesen, keine Sitzung
             test "$(cat /usr/share/cosmic/com.system76.CosmicIdle/v1/screen_off_time)" = "Some(1800000)"
             test "$(grep -c distrobox-fontconfig.conf /usr/share/pavlonya-os/distrobox.ini)" -eq 2
-            grep -qx "countme=0" /usr/share/pavlonya-os/dnf-ohne-countme.repo && grep -q "dnf-ohne-countme.repo /etc/dnf/repos.override.d/" /usr/share/pavlonya-os/distrobox.ini && nicht grep -q "\*\.repo" /usr/share/pavlonya-os/distrobox.ini   # Box dev: kein countme, kein Dateimuster
+            grep -qx "countme=0" /usr/share/pavlonya-os/dnf-ohne-countme.repo   # Box dev: kein countme, kein Dateimuster
+            grep -q "dnf-ohne-countme.repo /etc/dnf/repos.override.d/" /usr/share/pavlonya-os/distrobox.ini
+            nicht grep -q "\*\.repo" /usr/share/pavlonya-os/distrobox.ini
             nicht grep -q "Fontconfig error" <<< "$(FONTCONFIG_FILE=/usr/share/pavlonya-os/distrobox-fontconfig.conf fc-list 2>&1)"
             for p in gdm gnome-shell mutter rygel breeze-icon-theme localsearch python3-botocore toolbox ModemManager atheros-firmware; do nicht rpm -q "$p" > /dev/null; done   # nichts Ungenutztes (keine Empfehlungen)
             for p in nvidia-gpu-firmware microcode_ctl qemu-user-static qemu-user-static-aarch64 default-fonts-cjk google-noto-sans-cjk-vf-fonts xorg-x11-nvidia nvidia-xconfig NetworkManager-cloud-setup; do nicht rpm -q "$p" > /dev/null; done   # Prüfung gegen die Hardware 30.10.2026
-            test "$(systemctl is-enabled rpm-ostree-countme.timer 2>&1)" = masked && nicht grep -qs "^countme=1" /etc/yum.repos.d/*.repo /usr/share/dnf5/repos.d/*.repo && grep -q "^countme=0" /etc/yum.repos.d/fedora.repo   # nichts an Fedora melden (Fedora 45: Quellen unter /usr/share/dnf5)
-            grep -q "^enabled=1" /etc/yum.repos.d/fedora.repo && nicht grep -qs "^enabled=1" /etc/yum.repos.d/rpmfusion-*.repo /usr/share/dnf5/repos.d/rpmfusion-*.repo /etc/yum.repos.d/vscode.repo   # Fremdquellen aus; Fedora-Quellen für bootc-image-builder in /etc
-            rpm -q default-fonts-core default-fonts-other amd-ucode-firmware mt7xxx-firmware linux-firmware && nicht compgen -G "/usr/lib/firmware/nvidia/*/*tu10x*"
+            test "$(systemctl is-enabled rpm-ostree-countme.timer 2>&1)" = masked   # nichts an Fedora melden (Fedora 45: Quellen unter /usr/share/dnf5)
+            nicht grep -qs "^countme=1" /etc/yum.repos.d/*.repo /usr/share/dnf5/repos.d/*.repo
+            grep -q "^countme=0" /etc/yum.repos.d/fedora.repo
+            grep -q "^enabled=1" /etc/yum.repos.d/fedora.repo   # Fremdquellen aus; Fedora-Quellen für bootc-image-builder in /etc
+            nicht grep -qs "^enabled=1" /etc/yum.repos.d/rpmfusion-*.repo /usr/share/dnf5/repos.d/rpmfusion-*.repo /etc/yum.repos.d/vscode.repo
+            rpm -q default-fonts-core default-fonts-other amd-ucode-firmware mt7xxx-firmware linux-firmware
+            nicht compgen -G "/usr/lib/firmware/nvidia/*/*tu10x*"
             grep -q "^ghcr.io/" /usr/share/pavlonya-os/image-ref
-            grep -q "^PRETTY_NAME=\"Pavlonya OS " /etc/os-release && grep -q "^ID=fedora$" /etc/os-release
+            grep -q "^PRETTY_NAME=\"Pavlonya OS " /etc/os-release
+            grep -q "^ID=fedora$" /etc/os-release
             test -f /usr/share/icons/hicolor/scalable/apps/pavlonya-os.svg
-            rpm -q gnome-keyring | grep -q "\.pavlonya\." && grep -q "Couldn.t open a session for this caller" /usr/bin/gnome-keyring-daemon
+            rpm -q gnome-keyring | grep -q "\.pavlonya\."
+            grep -q "Couldn.t open a session for this caller" /usr/bin/gnome-keyring-daemon
           ' "${IMAGE_REF}"
 
       # Neu in Schichten aufteilen (Fedoras Werkzeug): entfernte Pakete des

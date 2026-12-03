@@ -16,9 +16,11 @@ alsa-utils
 greetd                      # Unterbau von cosmic-greeter
 greetd-selinux
 polkit
-gnome-keyring
+oo7-daemon                  # Schlüsselbund (org.freedesktop.secrets) statt gnome-keyring (Arikushi, 03.12.2026):
+                            # gnome-keyring brauchte einen eigenen Bau gegen Abstürze; Fedora 45 stellt auf oo7 um
+oo7-portal                  # Schlüsselbund für Flatpaks (cosmic-portals.conf nennt oo7-portal zuerst)
 seahorse                    # Schlüsselbund verwalten (Kennwort ändern, Einträge ansehen)
-gnome-keyring-pam           # entsperrt den Schlüsselbund beim Anmelden — ohne fragen
+pam_oo7                     # entsperrt den Schlüsselbund beim Anmelden — ohne fragen
                             # Apps ständig nach einem Schlüsselbund-Kennwort (VM-Test 11.10.2026)
 xdg-user-dirs
 plymouth                    # Startbild mit Logo und Fortschrittsbalken (Wunsch 24.10.2026);

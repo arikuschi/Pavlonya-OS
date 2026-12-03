@@ -93,7 +93,7 @@ jobs:
             # Ketten mit && brechen unter set -e nur am letzten Glied ab — deshalb je Prüfung eine Zeile
             nicht() { if "$@"; then echo "FEHLER: darf nicht zutreffen: $*" >&2; exit 1; fi; }
             cat /usr/lib/pavlonya-os-release
-            rpm -q cosmic-session kmod-nvidia nvidia-driver steam code openssh-server gnome-keyring-pam
+            rpm -q cosmic-session kmod-nvidia nvidia-driver steam code openssh-server
             test -f /usr/share/wayland-sessions/cosmic.desktop
             grep -qx "Exec=/usr/libexec/pavlonya-cosmic-starten" /usr/share/wayland-sessions/cosmic.desktop
             test -x /usr/libexec/pavlonya-cosmic-starten
@@ -103,10 +103,8 @@ jobs:
             test -s /usr/share/plymouth/themes/pavlonya/watermark.png
             grep -q rhgb /usr/lib/bootc/kargs.d/10-pavlonya-startbild.toml
             nicht rpm -q fedora-logos
-            rpm -q lxpolkit   # Polkit-Agent für GParted; sonst nimmt dnf Cinnamon und mit ihm oo7
+            rpm -q lxpolkit   # Polkit-Agent für GParted; sonst nimmt dnf den Cinnamon-Desktop
             nicht rpm -q cinnamon
-            nicht rpm -q oo7-daemon   # Schlüsselbund bleibt gnome-keyring
-            nicht rpm -q pam_oo7
             for v in /usr/lib/efi/shim/*/EFI/fedora; do test -s "$v/shimx64.efi"; nicht test -e "$v/shim.efi"; iconv -f UTF-16LE -t UTF-8 "$v/BOOTX64.CSV" | grep -q ",Pavlonya OS,"; done
             grep -q "numlock_state: BootOn" /usr/share/cosmic/com.system76.CosmicComp/v1/keyboard_config
             grep -q "selected_text:" /usr/share/cosmic/com.system76.CosmicTheme.Dark/v2/list_button   # Anmeldebildschirm: list_button fehlt bei Fedora; leere eigene Kürzel
@@ -183,8 +181,31 @@ jobs:
             grep -q "^PRETTY_NAME=\"Pavlonya OS " /etc/os-release
             grep -q "^ID=fedora$" /etc/os-release
             test -f /usr/share/icons/hicolor/scalable/apps/pavlonya-os.svg
-            rpm -q gnome-keyring | grep -q "\.pavlonya\."
-            grep -q "Couldn.t open a session for this caller" /usr/bin/gnome-keyring-daemon
+            # Schlüsselbund oo7 statt gnome-keyring (03.12.2026)
+            rpm -q oo7-daemon pam_oo7 oo7-portal seahorse
+            test "$(systemctl --global is-enabled oo7-daemon.service)" = enabled   # startet nur als Dienst
+            test -x /usr/libexec/oo7-daemon-login   # Helfer für das Anmeldekennwort
+            test -f /usr/lib64/security/pam_oo7.so
+            grep -q "^service = \"cosmic-greeter\"" /etc/greetd/cosmic-greeter.toml   # diese PAM-Datei gilt
+            grep -Eq "^-?auth +optional +pam_oo7\.so" /usr/lib/pam.d/cosmic-greeter
+            grep -Eq "^-?session +optional +pam_oo7\.so auto_start" /usr/lib/pam.d/cosmic-greeter
+            nicht test -e /etc/pam.d/cosmic-greeter   # sonst gälte eine eigene Fassung statt Fedoras
+            grep -qx "org.freedesktop.impl.portal.Secret=oo7-portal;gnome-keyring;" /usr/share/xdg-desktop-portal/cosmic-portals.conf
+            test -f /usr/share/xdg-desktop-portal/portals/oo7-portal.portal
+            # keine Reste von gnome-keyring: Pakete, Dienste, Autostart, D-Bus-Namen, PAM-Modul
+            nicht rpm -q gnome-keyring
+            nicht rpm -q gnome-keyring-pam
+            nicht test -e /usr/bin/gnome-keyring-daemon
+            nicht test -e /usr/lib64/security/pam_gnome_keyring.so
+            nicht compgen -G "/etc/xdg/autostart/gnome-keyring-*"
+            nicht compgen -G "/usr/lib/systemd/user/gnome-keyring-*"
+            nicht test -e /usr/share/dbus-1/services/org.freedesktop.secrets.service   # nur oo7 trägt den Namen
+            nicht test -e /usr/share/dbus-1/services/org.gnome.keyring.service
+            nicht test -e /usr/share/xdg-desktop-portal/portals/gnome-keyring.portal
+            # Tabby ohne Paket gnome-keyring: sonst darf nichts fehlen
+            test "$(rpm -q --requires tabby-terminal | grep -v -E "^(rpmlib\(|/bin/sh$|gnome-keyring$)" | wc -l)" -eq 0
+            rpm -q --whatprovides /bin/sh
+            rpm -q libsecret   # Tabby (keytar) spricht den Schlüsselbund über libsecret an
           ' "${IMAGE_REF}"
 
       # Jedes Paket im Image steht in paketbestand/<Fedora>.txt. Kommt eines dazu oder fällt eines weg, bricht

@@ -134,6 +134,11 @@ systemctl --global enable pavlonya-distrobox-upgrade.timer
 # Für jeden Benutzer: Bluetooth-Lautsprecher verbinden, sobald WirePlumber läuft —
 # beim Start meldet er sich zu früh und wird abgelehnt (06.11.2026)
 systemctl --global enable pavlonya-bt-audio-verbinden.service
+# Für jeden Benutzer: Schlüsselbund oo7. Er startet nur als systemd-Dienst (keine
+# D-Bus-Aktivierung) und holt dort das Anmeldekennwort vom Helfer, den pam_oo7 startet.
+# Fedoras Vorgabe schaltet ihn nicht ein („disable *“) — ohne das gäbe es keinen
+# Schlüsselbund (03.12.2026).
+systemctl --global enable oo7-daemon.service
 
 # NVIDIA: VRAM über Standby und Ruhezustand retten
 # Welche Units es gibt, hängt von der Treiberversion bzw. Paketierung ab —

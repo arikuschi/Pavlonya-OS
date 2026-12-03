@@ -187,6 +187,51 @@ jobs:
             grep -q "Couldn.t open a session for this caller" /usr/bin/gnome-keyring-daemon
           ' "${IMAGE_REF}"
 
+      # Jedes Paket im Image steht in paketbestand/<Fedora>.txt. Kommt eines dazu oder fällt eines weg, bricht
+      # der Bau hier ab: nichts wird hochgeladen, der Laptop behält das letzte Image. Neue Versionen bekannter
+      # Pakete laufen durch. Grund: Fedora ändert Abhängigkeiten ohne Commit in diesem Repo — am 30.11.2026 zog
+      # GParted über den Polkit-Agenten den Cinnamon-Desktop und oo7 ins Image. Sperrlisten fangen nur Bekanntes.
+      # Nach Prüfung übernehmen: scripts/paketbestand-uebernehmen.sh <Lauf-Nummer>
+      - name: Paketbestand prüfen
+        run: |
+          set -euo pipefail
+          SOLL="paketbestand/${FEDORA_VERSION}.txt"
+          IST="${RUNNER_TEMP}/paketbestand-ist.txt"
+          sudo podman run --rm "${IMAGE_NAME}:build" rpm -qa --qf '%{NAME}.%{ARCH}\n' \
+            | { grep -v '^gpg-pubkey\.' || true; } | LC_ALL=C sort -u > "${IST}"
+          test -s "${IST}"
+          if [[ -s "${SOLL}" ]]; then
+            SOLL_SORTIERT="${RUNNER_TEMP}/paketbestand-soll.txt"
+            { grep -v '^#' "${SOLL}" || true; } | LC_ALL=C sort -u > "${SOLL_SORTIERT}"
+            NEU="$(LC_ALL=C comm -13 "${SOLL_SORTIERT}" "${IST}")"
+            WEG="$(LC_ALL=C comm -23 "${SOLL_SORTIERT}" "${IST}")"
+            if [[ -z "${NEU}" && -z "${WEG}" ]]; then
+              echo "Paketbestand unverändert: $(wc -l < "${IST}") Pakete"
+              exit 0
+            fi
+          else
+            NEU="(${SOLL} fehlt — neue Fedora-Version?)"
+            WEG=""
+          fi
+          {
+            echo "## Paketbestand geändert — Bau angehalten, nichts hochgeladen"
+            echo
+            echo "**Neu im Image:**"
+            echo '```'
+            echo "${NEU:-–}"
+            echo '```'
+            echo "**Nicht mehr im Image:**"
+            echo '```'
+            echo "${WEG:-–}"
+            echo '```'
+            echo "Nach Prüfung übernehmen: \`scripts/paketbestand-uebernehmen.sh ${GITHUB_RUN_ID}\`"
+          } | tee -a "${GITHUB_STEP_SUMMARY}"
+          echo "::group::Vollständige Liste (für scripts/paketbestand-uebernehmen.sh)"
+          sed 's/^/PAKETBESTAND-IST /' "${IST}"
+          echo "::endgroup::"
+          echo "::error::Paketbestand geändert — siehe Zusammenfassung des Laufs"
+          exit 1
+
       # Neu in Schichten aufteilen (Fedoras Werkzeug): entfernte Pakete des
       # Grundbestands liegen sonst ausgeblendet in der untersten Schicht weiter und
       # werden mit heruntergeladen. Nebeneffekt: Updates laden nur geänderte Pakete.

@@ -10,6 +10,7 @@ Notiz **Pavlonya OS**.
 | `Containerfile` | Basis `fedora-bootc:44` + NVIDIA aus `ublue-os/akmods-nvidia-open` |
 | `build_files/` | Build-Schritte in Reihenfolge: Quellen → Kernel/NVIDIA → Pakete → Tabby → System → initramfs → Aufräumen |
 | `packages/*.txt` | Native Pakete, ein Paket pro Zeile |
+| `paketbestand/<Fedora>.txt` | Alle Pakete im fertigen Image; der Bau bricht ab, wenn eines dazukommt oder fehlt |
 | `system_files/usr/share/pavlonya-os/flatpaks.txt` | Flatpaks, werden beim Start nachinstalliert |
 | `system_files/usr/share/pavlonya-os/distrobox.ini` | Distroboxen (Claude Desktop, Entwicklung) |
 | `disk_config/` | Installations-ISO (`iso.toml`) und VM-Abbild (`vm.toml.example`) |
@@ -19,8 +20,17 @@ Notiz **Pavlonya OS**.
 
 ## Programme ändern
 
-- **Natives Paket:** Zeile in `packages/*.txt`, committen, pushen → neues Image,
-  aktiv nach dem nächsten Neustart.
+- **Natives Paket:** Zeile in `packages/*.txt`, committen, pushen. Der Bau hält beim Schritt
+  „Paketbestand prüfen“ an und zeigt, was neu dazukommt — auch mitgezogene Abhängigkeiten.
+  Stimmt das, die Liste übernehmen und pushen → neues Image, aktiv nach dem nächsten Neustart:
+
+      scripts/paketbestand-uebernehmen.sh <Lauf-Nummer>
+      git commit -m "Paketbestand: …" paketbestand/
+
+- **Bau angehalten, ohne dass hier etwas geändert wurde:** Fedora hat eine Abhängigkeit geändert.
+  Die Zusammenfassung des Laufs nennt neue und fehlende Pakete. Erst klären, warum
+  (`dnf repoquery --whatrequires`, `--whatprovides`), dann übernehmen — oder ein Paket in
+  `packages/*.txt` festlegen, damit dnf nicht ausweicht. Bis dahin bleibt der Laptop beim letzten Image.
 - **Flatpak:** Zeile in `flatpaks.txt` — oder einfach über COSMIC Store installieren.
 - **Werkzeug mit häufigen Versionswechseln:** in die Distrobox `dev`.
 

@@ -375,8 +375,6 @@ gmp.i686
 gmp.x86_64
 gnome-disk-utility.x86_64
 gnome-icon-theme.noarch
-gnome-keyring-pam.x86_64
-gnome-keyring.x86_64
 gnulib-l10n.noarch
 gnupg2-dirmngr.x86_64
 gnupg2-gpg-agent.x86_64
@@ -1015,6 +1013,8 @@ nvidia-persistenced.x86_64
 nvidia-settings.x86_64
 nvme-cli.x86_64
 oniguruma.x86_64
+oo7-daemon.x86_64
+oo7-portal.x86_64
 open-sans-fonts.noarch
 openal-soft.i686
 openal-soft.x86_64
@@ -1048,6 +1048,7 @@ p11-kit.x86_64
 paktype-naskh-basic-fonts.noarch
 pam-libs.x86_64
 pam.x86_64
+pam_oo7.x86_64
 pango.i686
 pango.x86_64
 pangomm.x86_64

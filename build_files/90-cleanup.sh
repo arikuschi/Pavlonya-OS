@@ -34,7 +34,11 @@ KERNEL=$(rpm -q --qf '%{VERSION}-%{RELEASE}.%{ARCH}' kernel-core)
 NVIDIA=$(rpm -q --qf '%{VERSION}' nvidia-driver)
 REL
 
-sed -i '/^excludepkgs=gdm,/d; /^install_weak_deps=False/d' /etc/dnf/dnf.conf
+sed -i '/^excludepkgs=gnome-keyring,/d; /^install_weak_deps=False/d' /etc/dnf/dnf.conf
+# Die Zeile aus 10-repos.sh muss weg sein — sonst gälte der Ausschluss auch am Laptop
+if grep -qE '^(excludepkgs|install_weak_deps)=' /etc/dnf/dnf.conf; then
+    echo "FEHLER: Bau-Einstellungen in /etc/dnf/dnf.conf übrig" >&2; exit 1
+fi
 dnf -y clean all
 rm -rf /build_files /packages /system_files /keys /tmp/nvidia
 rm -rf /var/cache/* /var/log/* /var/tmp/* /tmp/* /run/* 2>/dev/null || true

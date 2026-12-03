@@ -15,7 +15,17 @@ TABBY_SHA256="d5027a5f905edf40aaf1fd42ef5015abfaffbd96f5825b3622ef352dfc3136b3"
 URL="https://github.com/Eugeny/tabby/releases/download/v${TABBY_VERSION}/tabby-${TABBY_VERSION}-linux-x64.rpm"
 curl -fsSL --retry 3 -o /tmp/tabby.rpm "${URL}"
 echo "${TABBY_SHA256}  /tmp/tabby.rpm" | sha256sum -c -
-dnf -y install /tmp/tabby.rpm
+# Das RPM verlangt pauschal das Paket gnome-keyring (electron-builder.yml von Tabby). Tabby
+# speichert SSH-Kennwörter aber über keytar/libsecret an der allgemeinen Schnittstelle
+# org.freedesktop.secrets — die stellt oo7 (03.12.2026). Deshalb ohne Abhängigkeitsprüfung
+# einspielen; vorher sicherstellen, dass außer gnome-keyring nur /bin/sh verlangt wird.
+# Verlangt eine neue Version mehr, bricht der Bau hier ab.
+FREMD="$(rpm -qp --requires /tmp/tabby.rpm | grep -v -E '^(rpmlib\(|/bin/sh$|gnome-keyring$)' || true)"
+if [[ -n "${FREMD}" ]]; then
+    echo "FEHLER: Tabby verlangt mehr als gnome-keyring und /bin/sh: ${FREMD}" >&2
+    exit 1
+fi
+rpm -i --nodeps /tmp/tabby.rpm
 rm -f /tmp/tabby.rpm
 
 # Tabby installiert nach /opt/Tabby. Zeigt /opt (wie bei bootc üblich) auf

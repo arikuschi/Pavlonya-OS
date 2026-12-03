@@ -25,7 +25,9 @@ if [[ -n "${FREMD}" ]]; then
     echo "FEHLER: Tabby verlangt mehr als gnome-keyring und /bin/sh: ${FREMD}" >&2
     exit 1
 fi
-rpm -i --nodeps /tmp/tabby.rpm
+# rpm verlangt in Fedora 45 eine Signatur; Tabby ist nicht signiert. Prüfsummen des Pakets
+# prüft rpm weiter (digest), die Echtheit sichert die feste SHA-256 oben.
+rpm -i --nodeps --define '_pkgverify_level digest' /tmp/tabby.rpm
 rm -f /tmp/tabby.rpm
 
 # Tabby installiert nach /opt/Tabby. Zeigt /opt (wie bei bootc üblich) auf

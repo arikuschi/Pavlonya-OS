@@ -13,6 +13,8 @@ Notiz **Pavlonya OS**.
 | `paketbestand/<Fedora>.txt` | Alle Pakete im fertigen Image; der Bau bricht ab, wenn eines dazukommt oder fehlt |
 | `system_files/usr/share/pavlonya-os/flatpaks.txt` | Flatpaks, werden beim Start nachinstalliert |
 | `system_files/usr/share/pavlonya-os/distrobox.ini` | Distroboxen (Claude Desktop, Entwicklung) |
+| `niri-cosmic/` | Baustufe für die Sitzung „COSMIC auf Niri“ (Test): Bindeglied `cosmic-ext-alternative-startup` |
+| `system_files/etc/niri/`, `…/pavlonya-os/niri/` | Niri-Konfiguration der Sitzung; Eigenes in `~/.config/niri/eigene.kdl` |
 | `disk_config/` | Installations-ISO (`iso.toml`) und VM-Abbild (`vm.toml.example`) |
 | `scripts/` | Lokal bauen, ISO bauen, VM-Abbild bauen |
 | `keys/cosign.pub` | Öffentlicher Signaturschlüssel (kommt ins Image) |

@@ -1,0 +1,6 @@
+[Desktop Entry]
+Name=COSMIC auf Niri
+Comment=COSMIC mit Niri als Fenstermanager (Test)
+Exec=/usr/libexec/pavlonya-cosmic-starten --niri
+Type=Application
+DesktopNames=COSMIC

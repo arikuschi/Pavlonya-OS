@@ -6,7 +6,8 @@
 # /dev/dri/card1“, das Laptop-Display bleibt dunkel und die Sitzung läuft nur auf
 # dem 4K-Monitor (am Laptop gemessen: 2 ms zu früh). Wartet, bis logind keine
 # Sitzung der Klasse „greeter“ mehr kennt — meist Millisekunden, höchstens 3 s.
-# Aufgerufen aus /usr/share/wayland-sessions/cosmic.desktop (gesetzt beim Bau).
+# Aufgerufen aus /usr/share/wayland-sessions/cosmic.desktop (gesetzt beim Bau) und mit
+# --niri aus pavlonya-cosmic-niri.desktop.
 #
 # Am 25.10.2026 zurückgenommen, am 30.10.2026 belegt und wieder eingebaut: Der
 # Wettlauf steckt in greetd/COSMIC. Ohne „quiet“ schreibt der Kernel bei der
@@ -26,4 +27,10 @@ for _ in $(seq 30); do
     anmeldebildschirm_da || break
     sleep 0.1
 done
+# Sitzung „COSMIC auf Niri“ (Test, 03.12.2026): gleiche Wartezeit, dann COSMIC mit Niri
+# statt cosmic-comp. Das Startskript erzeugt build_files/50-system.sh aus start-cosmic.
+if [[ "${1:-}" == --niri ]]; then
+    shift
+    exec /usr/libexec/pavlonya-start-cosmic-niri "$@"
+fi
 exec /usr/bin/start-cosmic "$@"

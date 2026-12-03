@@ -66,6 +66,25 @@ sed -i 's@^Exec=/usr/bin/start-cosmic$@Exec=/usr/libexec/pavlonya-cosmic-starten
 grep -qx 'Exec=/usr/libexec/pavlonya-cosmic-starten' /usr/share/wayland-sessions/cosmic.desktop
 test -x /usr/libexec/pavlonya-cosmic-starten
 
+# --- Sitzung „COSMIC auf Niri“ (Test, 03.12.2026) -------------------------------
+# COSMICs Leiste, Dock, Einstellungen und Anmeldung mit Niri als Fenstermanager. Bindeglied
+# aus der Baustufe „niri-cosmic“; das Startskript ist start-cosmic mit `cosmic-session niri`,
+# damit Änderungen von COSMIC am Start mitwandern. Niris eigene Sitzung (ohne Leiste) aus,
+# sonst stünde sie im Anmeldebildschirm.
+install -m755 /tmp/niri-cosmic/cosmic-ext-alternative-startup /usr/libexec/cosmic-ext-alternative-startup
+install -Dm644 /tmp/niri-cosmic/LICENSE /usr/share/licenses/cosmic-ext-alternative-startup/LICENSE
+{
+    sed -n '1p' /usr/bin/start-cosmic
+    echo "# Erzeugt beim Bau von Pavlonya OS aus /usr/bin/start-cosmic: COSMIC mit Niri statt cosmic-comp."
+    sed '1d; s@/usr/bin/cosmic-session$@/usr/bin/cosmic-session niri@' /usr/bin/start-cosmic
+} > /usr/libexec/pavlonya-start-cosmic-niri
+chmod 755 /usr/libexec/pavlonya-start-cosmic-niri
+test "$(grep -c '/usr/bin/cosmic-session niri$' /usr/libexec/pavlonya-start-cosmic-niri)" -eq 2
+rm -f /usr/share/wayland-sessions/niri.desktop
+test -f /usr/share/wayland-sessions/pavlonya-cosmic-niri.desktop
+rpm -q niri xwayland-satellite > /dev/null
+niri validate -c /etc/niri/config.kdl
+
 # --- Firmware-Startmenü (F12) ----------------------------------------------------
 # Die Acer-Firmware (Insyde) kennt \EFI\fedora\shim.efi und legt dafür bei jedem
 # Start selbst einen Eintrag „Fedora“ an, sogar an erster Stelle — auch wenn er

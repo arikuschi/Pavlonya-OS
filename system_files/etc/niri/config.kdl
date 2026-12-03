@@ -1,0 +1,8 @@
+// Niri in der Sitzung „COSMIC auf Niri“ (Pavlonya OS, Test seit 03.12.2026).
+//
+// Niri liest diese Datei nur, wenn es ~/.config/niri/config.kdl nicht gibt.
+// Die Vorgaben kommen mit jedem Image-Update aus /usr/share/pavlonya-os/niri/pavlonya.kdl.
+// Eigenes (Fensterregeln, andere Tasten, Monitore) gehört in ~/.config/niri/eigene.kdl —
+// steht dort etwas, gilt es vor den Vorgaben. Prüfen: niri validate -c /etc/niri/config.kdl
+include "/usr/share/pavlonya-os/niri/pavlonya.kdl"
+include optional=true "~/.config/niri/eigene.kdl"

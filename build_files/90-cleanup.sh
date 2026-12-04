@@ -40,6 +40,6 @@ if grep -qE '^(excludepkgs|install_weak_deps)=' /etc/dnf/dnf.conf; then
     echo "FEHLER: Bau-Einstellungen in /etc/dnf/dnf.conf übrig" >&2; exit 1
 fi
 dnf -y clean all
-rm -rf /build_files /packages /system_files /keys /tmp/nvidia /tmp/niri-cosmic
+rm -rf /build_files /packages /system_files /keys /tmp/nvidia
 rm -rf /var/cache/* /var/log/* /var/tmp/* /tmp/* /run/* 2>/dev/null || true
 cat /usr/lib/pavlonya-os-release

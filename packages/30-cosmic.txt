@@ -24,12 +24,6 @@ cosmic-edit
 cosmic-store                # Flatpaks per Mausklick
 cosmic-icon-theme
 
-# Sitzung „COSMIC auf Niri“ zum Testen (03.12.2026): Niri als Fenstermanager unter
-# COSMICs Leiste, Dock und Einstellungen; xwayland-satellite für X11-Programme (Niri
-# hat kein eigenes Xwayland). COSMIC bleibt die Standardsitzung.
-niri
-xwayland-satellite
-
 xdg-desktop-portal
 xdg-desktop-portal-cosmic
 xdg-desktop-portal-gtk

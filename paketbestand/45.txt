@@ -975,7 +975,6 @@ ngtcp2-crypto-ossl.x86_64
 ngtcp2.i686
 ngtcp2.x86_64
 nilfs-utils.x86_64
-niri.x86_64
 nm-connection-editor.x86_64
 nmap-ncat.x86_64
 nmap.x86_64
@@ -1394,7 +1393,6 @@ xml-common.noarch
 xorg-x11-server-Xwayland.x86_64
 xprop.x86_64
 xvidcore.x86_64
-xwayland-satellite.x86_64
 xxhash-libs.x86_64
 xz-libs.i686
 xz-libs.x86_64

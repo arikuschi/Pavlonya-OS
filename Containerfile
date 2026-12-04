@@ -18,11 +18,6 @@ FROM quay.io/fedora/fedora:${FEDORA_VERSION} AS startbild
 COPY startbild /startbild
 RUN --mount=type=cache,dst=/var/cache/libdnf5 /startbild/build.sh
 
-# Bindeglied für die Sitzung „COSMIC auf Niri“ bauen (Grund: niri-cosmic/build.sh)
-FROM quay.io/fedora/fedora:${FEDORA_VERSION} AS niri-cosmic
-COPY niri-cosmic /niri-cosmic
-RUN --mount=type=cache,dst=/var/cache/libdnf5 /niri-cosmic/build.sh
-
 FROM quay.io/fedora/fedora-bootc:${FEDORA_VERSION}
 
 ARG FEDORA_VERSION
@@ -35,7 +30,6 @@ COPY system_files /system_files
 COPY keys /keys
 COPY --from=nvidia / /tmp/nvidia
 COPY --from=startbild /out /tmp/startbild
-COPY --from=niri-cosmic /out /tmp/niri-cosmic
 
 RUN --mount=type=cache,dst=/var/cache/libdnf5 /build_files/10-repos.sh
 RUN --mount=type=cache,dst=/var/cache/libdnf5 /build_files/20-kernel-nvidia.sh

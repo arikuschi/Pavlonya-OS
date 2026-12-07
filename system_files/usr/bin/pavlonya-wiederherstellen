@@ -349,6 +349,9 @@ for w in "${WURZELN[@]}"; do
         # nach 30 s ab (09.11.2026). Zeilen aus Pop!_OS haben die Option noch nicht.
         [[ ",${optionen}," == *,x-systemd.automount,* ]] \
             || optionen="x-systemd.automount,x-systemd.mount-timeout=30,${optionen}"
+        # „x-systemd.nofail“ kennt systemd nicht und übergeht es; gemeint ist nofail —
+        # sonst verlangt remote-fs.target den Automount (07.12.2026)
+        optionen=$(sed -E 's/(^|,)x-systemd\.nofail(,|$)/\1nofail\2/' <<< "${optionen}")
         printf '%s %s %s %s %s\n' "${quelle}" "${ziel}" "${typ}" "${optionen}" "${rest:-0 0}" >> /etc/fstab
         neu+=("${ziel}")
     done < "${w}/etc/fstab"

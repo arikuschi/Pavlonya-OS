@@ -11,7 +11,11 @@ FEDORA="${2:-45}"
 LISTE="paketbestand/${FEDORA}.txt"
 NEU="$(mktemp)"
 trap 'rm -f "${NEU}"' EXIT
-gh run view "${LAUF}" --log-failed | sed -n 's/.*PAKETBESTAND-IST \([^ ]*\)$/\1/p' | tr -d '\r' > "${NEU}"
+# Log des gescheiterten Jobs direkt über die API: „gh run view --log-failed“ liefert das Log nicht
+# vollständig und ließ die Liste aus (gh 2.104, 14.12.2026)
+JOB="$(gh run view "${LAUF}" --json jobs -q '.jobs[] | select(.conclusion == "failure") | .databaseId' | head -n 1)"
+[[ -n "${JOB}" ]] || { echo "Im Lauf ${LAUF} ist kein Job gescheitert." >&2; exit 1; }
+gh api --allow-escape-sequences "repos/{owner}/{repo}/actions/jobs/${JOB}/logs" | sed -n 's/.*PAKETBESTAND-IST \([^ ]*\)$/\1/p' | tr -d '\r' > "${NEU}"
 if [[ ! -s "${NEU}" ]]; then
     echo "Im Lauf ${LAUF} steht keine Paketliste — ist er am Schritt „Paketbestand prüfen“ gescheitert?" >&2
     exit 1

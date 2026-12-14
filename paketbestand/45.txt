@@ -510,6 +510,7 @@ jq.x86_64
 json-c.x86_64
 json-glib.i686
 json-glib.x86_64
+jxrlib.x86_64
 kbd-legacy.noarch
 kbd-misc.noarch
 kbd.x86_64

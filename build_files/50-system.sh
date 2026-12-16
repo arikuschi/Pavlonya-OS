@@ -56,6 +56,12 @@ test "$(plymouth-set-default-theme)" = pavlonya
 install -Dm644 /tmp/startbild/hintergrund/pavlonya-os.png /usr/share/backgrounds/pavlonya/pavlonya-os.png
 grep -q 'Path("/usr/share/backgrounds/pavlonya/pavlonya-os.png")' \
     /usr/share/cosmic/com.system76.CosmicBackground/v1/all
+# cosmic-bg 1.12 lässt bei jedem Wechsel-Takt je Monitor einen Bildpuffer liegen, auch bei
+# einem einzelnen Bild (pop-os/cosmic-bg#158): bei 4K + Full HD ~40 MB je Takt, nach
+# einigen GB wird der Hintergrund nach dem Aufwachen grau. Takt einmal am Tag, keine
+# Überblendung (16.12.2026). Zurücknehmen, wenn #158 behoben ist.
+grep -q 'rotation_frequency: 86400,' /usr/share/cosmic/com.system76.CosmicBackground/v1/all
+grep -q 'transition_duration: 0,' /usr/share/cosmic/com.system76.CosmicBackground/v1/all
 
 # --- Sitzung erst nach dem Anmeldebildschirm ------------------------------------
 # COSMIC startet über pavlonya-cosmic-starten: wartet, bis der Anmeldebildschirm

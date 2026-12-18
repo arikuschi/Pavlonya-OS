@@ -51,17 +51,20 @@ test "$(plymouth-set-default-theme)" = pavlonya
 
 # --- Hintergrundbild -----------------------------------------------------------
 # Logo mit Schriftzug auf dunklem Grund (Wunsch 04.11.2026), gerendert in der Baustufe
-# „startbild“. Die Vorgabe in system_files (com.system76.CosmicBackground) gilt für
-# jeden Benutzer ohne eigene Einstellung; wer einen anderen wählt, behält ihn.
+# „startbild“. Die Vorgabe in system_files gilt für jeden Benutzer ohne eigene Einstellung;
+# wer einen anderen wählt, behält ihn. cosmic-bg 1.12 liest je Modus eine eigene Datei
+# (com.system76.CosmicBackground.Dark / .Light); die gemeinsame ohne Zusatz übernimmt es nur
+# aus der Benutzer-Einstellung, nie aus /usr/share (17.12.2026). Alle drei tragen dasselbe.
 install -Dm644 /tmp/startbild/hintergrund/pavlonya-os.png /usr/share/backgrounds/pavlonya/pavlonya-os.png
-grep -q 'Path("/usr/share/backgrounds/pavlonya/pavlonya-os.png")' \
-    /usr/share/cosmic/com.system76.CosmicBackground/v1/all
 # cosmic-bg 1.12 lässt bei jedem Wechsel-Takt je Monitor einen Bildpuffer liegen, auch bei
 # einem einzelnen Bild (pop-os/cosmic-bg#158): bei 4K + Full HD ~40 MB je Takt, nach
 # einigen GB wird der Hintergrund nach dem Aufwachen grau. Takt einmal am Tag, keine
 # Überblendung (16.12.2026). Zurücknehmen, wenn #158 behoben ist.
-grep -q 'rotation_frequency: 86400,' /usr/share/cosmic/com.system76.CosmicBackground/v1/all
-grep -q 'transition_duration: 0,' /usr/share/cosmic/com.system76.CosmicBackground/v1/all
+for HG in /usr/share/cosmic/com.system76.CosmicBackground{,.Dark,.Light}/v1/all; do
+    grep -q 'Path("/usr/share/backgrounds/pavlonya/pavlonya-os.png")' "${HG}"
+    grep -q 'rotation_frequency: 86400,' "${HG}"
+    grep -q 'transition_duration: 0,' "${HG}"
+done
 
 # --- Sitzung erst nach dem Anmeldebildschirm ------------------------------------
 # COSMIC startet über pavlonya-cosmic-starten: wartet, bis der Anmeldebildschirm

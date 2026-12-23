@@ -1065,7 +1065,6 @@ pcre2-utf16.x86_64
 pcre2.i686
 pcre2.x86_64
 pdfio.x86_64
-perl-AutoLoader.noarch
 perl-B.x86_64
 perl-Carp.noarch
 perl-Class-Struct.noarch

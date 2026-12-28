@@ -484,6 +484,7 @@ hostname.x86_64
 hunspell-de.noarch
 hunspell-filesystem.x86_64
 hwdata.noarch
+hwinfo-libs.x86_64
 icu-tzdata.noarch
 ilbc.x86_64
 ima-evm-utils-libs.x86_64
@@ -884,6 +885,7 @@ libwayland-server.x86_64
 libwbclient.x86_64
 libwebp.i686
 libwebp.x86_64
+libx86emu.x86_64
 libxcb.i686
 libxcb.x86_64
 libxcrypt.i686
